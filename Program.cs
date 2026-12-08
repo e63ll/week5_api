@@ -11,11 +11,11 @@ using Week5Api.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // -----------------------------------------------------------------------------
-// Database (Entity Framework Core + SQL Server)
+// Database (Entity Framework Core + PostgreSQL via Npgsql)
 // -----------------------------------------------------------------------------
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseNpgsql(connectionString));
 
 // -----------------------------------------------------------------------------
 // ASP.NET Core Identity (user management)
@@ -24,6 +24,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     // Relaxed password policy for the demo
     options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
     options.Password.RequireUppercase = false;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequiredLength = 6;

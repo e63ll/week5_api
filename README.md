@@ -5,8 +5,8 @@ A complete ASP.NET Core Web API built from scratch:
 1. **ASP.NET Core Identity** — user management (Register & Login)
 2. **JWT Authentication** — token generation + Swagger UI "Authorize" button
 3. **Full CRUD** — Products endpoints (GET, GET/{id}, POST, PUT, DELETE) with
-   Entity Framework Core + SQL Server, protected by `[Authorize]`
-4. **Online hosting** — publish-ready for free hosts (Somee / MonsterASP.NET / RunASP.NET)
+   Entity Framework Core + PostgreSQL (Npgsql), protected by `[Authorize]`
+4. **Online hosting** — publish-ready for free hosts (MonsterASP.NET / Somee / RunASP.NET)
 
 ## Project structure
 
@@ -19,6 +19,7 @@ Week5Api/
 │   └── ProductsController.cs   # Full CRUD, [Authorize]
 ├── Data/
 │   └── ApplicationDbContext.cs # IdentityDbContext + Products DbSet
+├── Migrations/                 # EF Core migrations (PostgreSQL)
 ├── Models/
 │   ├── ApplicationUser.cs      # IdentityUser + FullName
 │   ├── Product.cs              # CRUD entity
@@ -42,14 +43,14 @@ Week5Api/
 
 ## Run locally
 
-**Prerequisites:** .NET 8 SDK + SQL Server (LocalDB comes with Visual Studio).
+**Prerequisites:** .NET 8 SDK + a PostgreSQL database.
 
 ```bash
 # 1) Install EF Core CLI (once)
-dotnet tool install --global dotnet-ef
+dotnet tool install --global dotnet-ef --version 8.0.8
 
-# 2) Create the migration and the database
-dotnet ef migrations add InitialCreate
+# 2) Set your connection string in appsettings.json, then:
+dotnet ef migrations add InitialCreate   # only once
 dotnet ef database update
 
 # 3) Run the API (Swagger opens automatically)
@@ -65,31 +66,33 @@ Swagger UI: `https://localhost:7001/swagger`
 3. Click **Authorize** (top right) → paste the token → **Authorize**
 4. Try the Products CRUD endpoints — they now return data instead of 401
 
-## Host online (free) — Somee.com step by step
+## Host online (free) — MonsterASP.NET step by step
 
-1. **Create a free account** at [somee.com](https://somee.com).
-2. **Create a database**: control panel → *Databases* → *New Database*.
-   Copy the **connection string** it gives you.
-3. **Create a website**: *Websites* → *New Website* → choose **ASP.NET**,
-   note the website folder name (e.g. `yourname.somee.com`).
-4. **Publish the project** from your machine:
+1. **Create a free account** at [monsterasp.net](https://www.monsterasp.net)
+   and verify it.
+2. **Create a PostgreSQL database** in the control panel → copy the
+   **connection string** (host, port 5432, database, username, password).
+3. **Create a website** (ASP.NET) and note its folder / FTP details.
+4. **Publish the project**:
    ```bash
    dotnet publish -c Release -o publish
    ```
-5. **Update the connection string**: open `publish/appsettings.json` and replace
-   `DefaultConnection` with the connection string from step 2.
-   (Tables are created automatically on startup via `db.Database.Migrate()`.)
+5. **Set the connection string**: open `publish/appsettings.json` and set
+   `DefaultConnection` to the string from step 2 (Npgsql format:
+   `Host=...;Port=5432;Database=...;Username=...;Password=...`).
+   Tables are created automatically on startup via `db.Database.Migrate()`.
 6. **Upload** all files inside the `publish` folder to the website folder
-   using Somee's file manager or FTP (FileZilla).
-7. **Open the live Swagger**: `https://yourname.somee.com/swagger`
+   using FTP (FileZilla) or the control-panel file manager.
+7. **Open the live Swagger**: `https://yourname.monsterasp.net/swagger`
    → register → login → Authorize → test the CRUD.
 
-> Alternatives: [MonsterASP.NET](https://www.monsterasp.net) and
-> [RunASP.NET](https://www.runasp.net) follow the same idea
-> (free ASP.NET hosting + free SQL Server database).
+> Alternatives: [Somee.com](https://somee.com) and
+> [RunASP.NET](https://www.runasp.net) follow the same idea.
 
 ## Notes
 
 - The JWT secret key lives in `appsettings.json` under `"Jwt"` — change it
   before any real deployment.
+- Never commit real database passwords to GitHub — keep placeholders in the
+  repo and set real values only in the published `appsettings.json`.
 - Swagger is enabled in all environments so the hosted link works for grading.
