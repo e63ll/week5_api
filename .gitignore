@@ -1,0 +1,19 @@
+# .NET build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.log
+
+# Publish output
+publish/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
